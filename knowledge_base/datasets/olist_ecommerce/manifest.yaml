@@ -1,0 +1,35 @@
+# ============================================================
+# 数据集清单：巴西电商销售数据（Olist Brazilian E-Commerce）
+# ============================================================
+dataset_key: olist_ecommerce
+display_name: 巴西电商销售数据（Olist）
+
+schema_signature:
+  # 必需列：跨核心表一定存在的列。
+  # 上传数据的列名全集覆盖率达到 min_coverage 时，才判定为本数据集。
+  required_columns:
+    - order_id              # 订单主表 / 明细表 / 支付表 / 评价表共有
+    - product_id            # 明细表 / 商品表共有
+    - price                 # 明细表：商品成交单价
+    - product_category_name # 商品表 / 类目翻译表共有
+    - customer_id           # 订单主表 / 客户表共有
+  # 可选列：只有额外上传支付表 / 评价表 / 客户表等才出现，命中可提高匹配置信度
+  optional_columns:
+    - payment_value
+    - payment_type
+    - freight_value
+    - review_score
+    - customer_state
+    - customer_city
+    - seller_id
+    - order_purchase_timestamp
+    - order_status
+  min_coverage: 0.8
+
+# L1 口径层：匹配成功后完整注入 prompt（算错即结论全错的知识，不走检索）
+l1_metrics:
+  - metrics/01_核心指标口径.yaml
+  - metrics/02_数据集档案.yaml
+
+# L2 检索层：暂未接入，预留
+l2_faq: []

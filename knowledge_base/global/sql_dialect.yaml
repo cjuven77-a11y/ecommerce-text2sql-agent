@@ -1,0 +1,17 @@
+# 全局层 — 跨业务通用 SQL 方言与安全规范
+# 使用方式：无条件注入 system prompt（与具体数据集无关，任何业务下都成立）。
+# 边界：本文件禁止出现任何业务术语、具体列名、指标公式。
+
+sql_dialect:
+  quoting: 含中文或大小写混合的列名/表名在 SQL 中一律用双引号包裹
+  division: 所有除法用 NULLIF(分母, 0) 防除零
+  week_grain: DuckDB 用 DATE_TRUNC('week', col)（周一起始，ISO 标准）；
+    MySQL 用 YEARWEEK(col, 1)（模式 1，同为周一起始），两者分组边界一致
+  limit: 明细查询必须加 LIMIT（默认 50），聚合优先于拉取全表
+  read_only: 只允许 SELECT；DDL/DML 会被引擎拒绝（sqlglot 校验）
+
+result_conventions:
+  percentage: 比例类结果输出为百分比，保留 1~2 位小数
+  empty_result: 查询无行时如实说明"无匹配数据"，禁止编造数值
+  anomaly: 结果出现异常量级（如比例 >100%、金额为负）时先怀疑列选错或口径，
+    向用户澄清而非直接下结论

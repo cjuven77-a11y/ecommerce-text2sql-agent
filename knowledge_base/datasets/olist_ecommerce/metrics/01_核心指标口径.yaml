@@ -1,0 +1,74 @@
+# ============================================================
+# 电商核心指标口径（L1 层，匹配成功后注入）
+# 规范：公式必须带 formula_sql；别名穷举；列映射显式化；算错即结论错
+# ============================================================
+
+metrics:
+
+  成交总额_GMV:
+    aliases: [GMV, 成交总额, 销售额, 交易额, 总销售额, 营收]
+    formula_sql: SUM(o.price)
+    grain: 商品销售额口径（不含运费，不剔除取消单）
+    note: >
+      price 位于订单明细表(order_items)，代表商品成交单价（不含运费）。
+      若用户问"实付金额 / 含运费金额"，改用 SUM(p.payment_value)（支付表 payments）。
+      两种口径不可混用，回答前先说明采用的口径。
+    pitfall: 不要把 price 与 freight_value、payment_value 混为一谈
+
+  订单数:
+    aliases: [订单数, 订单量, 下单数, 订单总量, 成交单数]
+    formula_sql: COUNT(*) FROM orders
+    note: >
+      订单数的权威来源是订单主表 orders（每行一笔订单，order_id 唯一）。
+      统计 COUNT(*) FROM olist_orders_dataset。
+      不要从订单明细表 order_items 统计——明细表会漏掉无明细的订单
+      （Olist 中约 775 笔订单没有明细）。
+
+  客单价_AOV:
+    aliases: [客单价, 平均订单金额, AOV, 每单均价, 单均消费]
+    formula_sql: SUM(o.price) / COUNT(DISTINCT o.order_id)
+    grain: 商品销售额口径（不含运费），分子分母均为订单级聚合
+    note: 若需"含运费客单价"，分子改用 SUM(o.price) + SUM(o.freight_value)
+
+  运费:
+    aliases: [运费, 配送费, 物流费用, 快递费]
+    formula_sql: SUM(o.freight_value)
+    note: freight_value 在订单明细表，每行明细一行运费
+
+  运费率:
+    aliases: [运费率, 运费占比]
+    formula_sql: SUM(o.freight_value) / NULLIF(SUM(o.price), 0)
+    note: >
+      运费 ÷ 商品销售额，结果为比例。
+      输出小数（如 0.23），不要输出百分比（如 23%）。
+
+  下单时间:
+    aliases: [下单时间, 购买时间, 交易时间, 成交时间]
+    column: order_purchase_timestamp
+    note: 统计月/季/年趋势时，一律按 order_purchase_timestamp 归组；该字段为 UTC 时间
+
+  订单状态:
+    aliases: [订单状态, 订单进度, 交易状态]
+    column: order_status
+    enum: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
+    note: canceled 为取消单、unavailable 为不可用单；统计"有效销售"时通常排除 canceled
+
+  商品类目:
+    aliases: [商品类目, 品类, 商品分类, 类目, category]
+    column: product_category_name
+    note: >
+      product_category_name 为葡萄牙语类目名，product_category_name_english 为英文名。
+      展示结果时优先用英文类目名，便于阅读。
+
+  好评率:
+    aliases: [好评率, 满意度]
+    formula_sql: SUM(CASE WHEN r.review_score >= 4 THEN 1 ELSE 0 END) / NULLIF(COUNT(r.review_score), 0)
+    note: review_score 取值 1~5，>=4 视为好评；仅在已上传评价表时可用
+
+  复购率:
+    aliases: [复购率, 重复购买率, 回头客占比]
+    formula_sql: >
+      (SELECT COUNT(*) FROM (
+        SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(DISTINCT order_id) >= 2
+      )) / NULLIF(COUNT(DISTINCT customer_id), 0)
+    note: 同一 customer_id 下单 >= 2 次视为复购用户
