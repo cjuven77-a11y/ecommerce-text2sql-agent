@@ -28,8 +28,8 @@ schema_signature:
 
 # L1 口径层：匹配成功后完整注入 prompt（算错即结论全错的知识，不走检索）
 l1_metrics:
-  - metrics/01_核心指标口径.yaml
-  - metrics/02_数据集档案.yaml
+  - metrics/01_core_metrics.yaml
+  - metrics/02_dataset_profile.yaml
 
 # L2 检索层：暂未接入，预留
 l2_faq: []
