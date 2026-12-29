@@ -83,9 +83,9 @@ async def get_metrics(
         )
         day_rows = await cur.fetchall()
 
-    total = int(row[0] or 0)
-    success = int(row[1] or 0)
-    error = int(row[2] or 0)
+    total = int(row[0] or 0)  # type: ignore[index]
+    success = int(row[1] or 0)  # type: ignore[index]
+    error = int(row[2] or 0)  # type: ignore[index]
 
     def _ms(v: Any) -> int | None:
         return int(round(v)) if v is not None else None

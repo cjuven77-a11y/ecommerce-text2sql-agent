@@ -11,7 +11,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import lifespan
 from app.api.rate_limit import RateLimitMiddleware
-from app.api.trace import TraceMiddleware
 from app.api.routers import (
     catalog_router,
     chat_router,
@@ -23,6 +22,7 @@ from app.api.routers import (
     metrics_router,
     usage_router,
 )
+from app.api.trace import TraceMiddleware
 from app.config import get_settings
 
 settings = get_settings()

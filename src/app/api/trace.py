@@ -90,7 +90,7 @@ class TraceMiddleware:
                 message["headers"] = msg_headers
             await send(message)
 
-        await self.app(scope, receive, send_with_trace)
+        await self.app(scope, receive, send_with_trace)  # type: ignore[arg-type]
 
 
 def get_trace_id(request: Request) -> str:

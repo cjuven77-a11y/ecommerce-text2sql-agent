@@ -5,7 +5,7 @@
 
 import duckdb
 
-from app.tools.chart import ChartGeneratorTool, ChartGeneratorInput
+from app.tools.chart import ChartGeneratorInput, ChartGeneratorTool
 
 
 def _make_tool() -> ChartGeneratorTool:

@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
+import yaml  # type: ignore[import-untyped]
 from loguru import logger
 
 OPTIONAL_WEIGHT = 0.1  # optional_columns 命中作为并列打分的权重

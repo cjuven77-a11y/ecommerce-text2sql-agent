@@ -15,7 +15,6 @@ from app.models.graph.interrupts import (
 from app.tools.base import BaseTool
 from app.tools.pii import mask_pii
 
-
 _BLOCKED_TABLE_FUNCTIONS = frozenset(
     {
         # DuckDB 文件读取类表函数：包在 SELECT 里可读服务器任意文件

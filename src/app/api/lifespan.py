@@ -1,15 +1,17 @@
+import os
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, TypedDict
 
 import psycopg_pool
-from openai import AsyncOpenAI
 from cryptography.fernet import Fernet
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from langgraph.checkpoint.postgres.aio import (
     AsyncPostgresSaver,
 )
 from langgraph.graph.state import CompiledStateGraph
 from loguru import logger
+from openai import AsyncOpenAI
 
 from app.config import get_settings
 from app.connectors import ConnectionService
@@ -23,11 +25,10 @@ from app.knowledge import KnowledgeMatcher
 from app.tools import get_tool_handler
 from app.utils import PromptStore
 
-import os 
-from dotenv import load_dotenv
 load_dotenv()
 
-from psycopg import AsyncConnection 
+from psycopg import AsyncConnection  # noqa: E402  (需在 load_dotenv 之后)
+
 
 class AppState(TypedDict):
     db_pool: psycopg_pool.AsyncConnectionPool

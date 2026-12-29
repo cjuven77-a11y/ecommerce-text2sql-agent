@@ -13,6 +13,7 @@ from app.utils import PromptStore
 
 from ..state import ChatGraphState
 
+
 def _to_openai_tool(
     schema: dict[str, Any],
 ) -> dict[str, Any]:
@@ -174,7 +175,7 @@ class LLM(Node[ChatGraphState]):
             tools=self.tool_schemas,  # type: ignore
             stream=True,
         )
-        return stream
+        return stream  # type: ignore[return-value]
 
     # 执行流、积累结果、返回新 state
     async def _execute_with_model(

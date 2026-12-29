@@ -61,7 +61,7 @@ async def _execute_stream(
             # 避免 .items() 崩溃
             if isinstance(event, str):
                 yield format_sse_event(
-                    event_type="text", data=event
+                    event_type="text", data=event  # type: ignore[arg-type]
                 )
                 continue
 

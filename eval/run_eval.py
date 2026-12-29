@@ -29,7 +29,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import duckdb  # noqa: E402
-import sqlglot  # noqa: E402
 from loguru import logger  # noqa: E402
 
 from app.knowledge.matcher import KnowledgeMatcher  # noqa: E402
@@ -143,7 +142,7 @@ def execute(conn: duckdb.DuckDBPyConnection, sql: str):
 # ──────────────────────────────────────────────
 
 def render_system(tables_xml: str, business_rules: str) -> str:
-    store = PromptStore(prompts_dir=str(PROMPTS_DIR))
+    store = PromptStore(prompts_dir=PROMPTS_DIR)
     return store.get_prompt("system.jinja2").render(
         tables=tables_xml, mode="generate", business_rules=business_rules
     )
@@ -419,12 +418,12 @@ async def run_eval(
                 )
                 continue
 
-            correct = results_equal(g_rows, a_rows)
+            is_correct = results_equal(g_rows, a_rows)
             per_question.append(
                 {
                     "id": q["id"],
                     "category": q["category"],
-                    "status": "correct" if correct else "wrong",
+                    "status": "correct" if is_correct else "wrong",
                     "generated_sql": sql,
                     "retries": retries,
                 }

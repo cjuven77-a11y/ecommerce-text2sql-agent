@@ -3,7 +3,6 @@
 记录是旁路逻辑：失败只记日志，绝不阻断主流程。
 """
 
-from typing import Any
 
 import psycopg_pool
 from loguru import logger
@@ -28,7 +27,7 @@ async def record_query_start(
                 (api_key_id, connection_id, question, trace_id),
             )
             row = await cur.fetchone()
-            return str(row[0])
+            return str(row[0])  # type: ignore[index]
     except Exception as exc:  # noqa: BLE001
         logger.warning("record_query_start failed: {exc}", exc=exc)
         return None
