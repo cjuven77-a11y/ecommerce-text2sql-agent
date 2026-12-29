@@ -1,0 +1,16 @@
+{
+  "metrics": {
+    "total": 60,
+    "execution_success_rate": 0.8667,
+    "accuracy": 0.9038,
+    "metric_consistency": 1.0,
+    "p50_latency_s": 0.592,
+    "p95_latency_s": 0.953,
+    "avg_tokens": 3628.4,
+    "self_repair_count": 0,
+    "self_repair_success": 0,
+    "clarification_count": 8,
+    "clarification_rate": 0.6667
+  },
+  "note": "阶段5正确率工程后基线（DeepSeek deepseek-chat，Olist 数据集，60 条）。相比初始基线：accuracy 0.6667→0.9038，metric_consistency 0.8333→1.0，新增歧义反问率 0.6667。"
+}
